@@ -134,13 +134,13 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
         <div className="space-y-6 text-center">
           <div className="relative">
-            <div className="absolute inset-0 bg-primary-500/20 blur-xl rounded-full animate-pulse" />
-            <Sparkles className="w-12 h-12 text-primary-400 relative z-10 animate-bounce mx-auto" />
+            <div className="absolute inset-0 bg-primary-400/20 blur-xl rounded-full animate-pulse" />
+            <Sparkles className="w-12 h-12 text-primary-600 relative z-10 animate-bounce mx-auto" />
           </div>
-          <div className="text-surface-200 text-xl font-medium animate-pulse">Initializing Resonance...</div>
+          <div className="text-slate-700 text-xl font-medium animate-pulse">Initializing Resonance...</div>
         </div>
       </div>
     );
@@ -162,10 +162,10 @@ export default function Home() {
           {view === 'memory' && <ActiveMemory entries={entries} onQuery={handleQuery} />}
         </Layout>
       ) : (
-        <main className="min-h-screen bg-surface-950 flex flex-col justify-center items-center p-4">
+        <main className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col justify-center items-center p-4">
           {/* Simple Header for Onboarding */}
           <header className="fixed top-0 left-0 right-0 p-6 flex justify-between items-center pointer-events-none z-10">
-            <h1 className="text-xl font-bold tracking-tight text-surface-100 pointer-events-auto">Resonance</h1>
+            <h1 className="text-xl font-bold tracking-tight text-amber-700 pointer-events-auto">Resonance</h1>
           </header>
           <div className="max-w-md w-full">
             {view === 'onboarding' && <ValueSelector onComplete={handleValuesSelected} />}
@@ -176,46 +176,46 @@ export default function Home() {
       {/* Entry Detail Modal - Global Overlay */}
       {selectedEntry && (
         <div
-          className="fixed inset-0 bg-surface-950/80 backdrop-blur-sm flex items-center justify-center z-[60] p-4 sm:p-6"
+          className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-[60] p-4 sm:p-6"
           onClick={() => setSelectedEntry(null)}
         >
           <div
-            className="bg-surface-900 border border-white/10 rounded-2xl max-w-2xl w-full p-8 max-h-[85vh] overflow-y-auto shadow-2xl relative animate-slideUp"
+            className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-8 max-h-[85vh] overflow-y-auto shadow-xl relative animate-slideUp"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setSelectedEntry(null)}
-              className="absolute top-4 right-4 text-surface-400 hover:text-surface-100 transition-colors"
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-800 transition-colors"
             >
               <X size={24} />
             </button>
 
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-6 gap-4">
               <div>
-                <div className="text-sm text-surface-400 mb-1">
+                <div className="text-sm text-slate-600 mb-1">
                   {format(selectedEntry.timestamp, 'EEEE, MMMM d, yyyy • h:mm a')}
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-surface-300">Resonance Score</span>
-                  <div className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 font-bold text-lg">
+                  <span className="text-sm font-medium text-slate-700">Resonance Score</span>
+                  <div className="px-3 py-1 rounded-full bg-primary-200/60 border border-primary-300/40 text-primary-700 font-bold text-lg">
                     {selectedEntry.resonance_score}%
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="prose prose-invert max-w-none mb-8">
-              <p className="text-surface-100 whitespace-pre-wrap leading-relaxed text-lg font-light">
+            <div className="prose prose-sm max-w-none mb-8">
+              <p className="text-slate-800 whitespace-pre-wrap leading-relaxed text-lg font-light">
                 {selectedEntry.content_text}
               </p>
             </div>
 
-            <div className="bg-surface-800/50 border border-primary-500/10 rounded-xl p-6">
+            <div className="bg-slate-50 border border-primary-200/40 rounded-xl p-6">
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-5 h-5 text-primary-400" />
-                <h3 className="text-base font-medium text-primary-200">AI Insight</h3>
+                <Sparkles className="w-5 h-5 text-primary-600" />
+                <h3 className="text-base font-medium text-primary-700">AI Insight</h3>
               </div>
-              <p className="text-surface-300 italic leading-relaxed">
+              <p className="text-slate-700 italic leading-relaxed">
                 "{selectedEntry.resonance_reasoning}"
               </p>
             </div>

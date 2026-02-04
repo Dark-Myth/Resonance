@@ -26,11 +26,11 @@ export default function Layout({ children, user, currentView, onViewChange }: La
     };
 
     return (
-        <div className="min-h-screen bg-surface-950 text-surface-50 overflow-x-hidden relative selection:bg-primary-900/50 selection:text-primary-200">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 text-slate-900 overflow-x-hidden relative selection:bg-primary-200 selection:text-primary-900">
             {/* Background Ambience */}
             <div className="fixed top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-                <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-primary-900/10 rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-surface-800/20 rounded-full blur-[100px]" />
+                <div className="absolute top-[-20%] left-[-10%] w-[800px] h-[800px] bg-amber-200/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-orange-200/15 rounded-full blur-[100px]" />
             </div>
 
             {/* Navigation Dock */}
@@ -55,11 +55,11 @@ export default function Layout({ children, user, currentView, onViewChange }: La
                         label="Memory"
                     />
 
-                    <div className="w-px h-8 bg-white/10 mx-2" />
+                    <div className="w-px h-8 bg-slate-300 mx-2" />
 
                     <button
                         onClick={handleSignOut}
-                        className="p-3 rounded-xl hover:bg-white/5 text-surface-400 hover:text-surface-100 transition-all duration-300"
+                        className="p-3 rounded-xl hover:bg-amber-100 text-slate-500 hover:text-slate-700 transition-all duration-300"
                         title="Sign Out"
                     >
                         <LogOut size={20} />
@@ -70,15 +70,15 @@ export default function Layout({ children, user, currentView, onViewChange }: La
             {/* User Header */}
             <header className="fixed top-0 left-0 right-0 z-40 p-6 flex justify-between items-center pointer-events-none">
                 <div className="pointer-events-auto">
-                    <h1 className="text-xl font-bold tracking-tight text-surface-100">
+                    <h1 className="text-xl font-bold tracking-tight text-amber-700">
                         Resonance
                     </h1>
                 </div>
                 <div className="pointer-events-auto flex items-center gap-3 glass-panel px-4 py-2 rounded-full">
                     {user.photoURL && (
-                        <img src={user.photoURL} alt="User" className="w-6 h-6 rounded-full ring-2 ring-primary-500/30" />
+                        <img src={user.photoURL} alt="User" className="w-6 h-6 rounded-full ring-2 ring-primary-300/50" />
                     )}
-                    <span className="text-sm font-medium text-surface-200">{user.displayName || 'Traveler'}</span>
+                    <span className="text-sm font-medium text-slate-700">{user.displayName || 'Traveler'}</span>
                 </div>
             </header>
 
@@ -97,8 +97,8 @@ function NavButton({ active, onClick, icon, label }: { active: boolean; onClick:
             className={`
         relative px-6 py-3 rounded-xl flex items-center gap-2 transition-all duration-300
         ${active
-                    ? 'bg-primary-500/15 text-primary-200 shadow-[0_0_20px_rgba(245,158,11,0.15)] ring-1 ring-primary-500/20'
-                    : 'text-surface-400 hover:text-surface-100 hover:bg-white/5'
+                    ? 'bg-primary-200/60 text-primary-700 shadow-[0_0_20px_rgba(245,158,11,0.2)] ring-1 ring-primary-400/40'
+                    : 'text-slate-600 hover:text-slate-800 hover:bg-slate-100/50'
                 }
       `}
         >

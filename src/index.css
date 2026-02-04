@@ -36,16 +36,16 @@
   }
 
   .glass-panel {
-    @apply bg-surface-900/40 backdrop-blur-xl border border-white/5;
+    @apply bg-white/60 backdrop-blur-xl border border-primary-200/40;
   }
 
   .glass-card {
-    @apply bg-surface-800/50 backdrop-blur-md border border-white/5 hover:border-white/10 transition-all duration-300;
+    @apply bg-white/50 backdrop-blur-md border border-primary-200/30 hover:border-primary-300/50 transition-all duration-300;
   }
 
   /* Text Gradients */
   .text-gradient-gold {
-    @apply bg-gradient-to-br from-primary-200 via-primary-400 to-primary-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-br from-primary-600 via-primary-500 to-primary-700 bg-clip-text text-transparent;
   }
 }
 
@@ -74,14 +74,14 @@
 /* Base Styles */
 html {
   scroll-behavior: smooth;
-  background-color: #020617;
-  /* surface-950 */
-  color: #f8fafc;
+  background-color: #f8fafc;
   /* surface-50 */
+  color: #0f172a;
+  /* surface-900 */
 }
 
 body {
-  @apply selection:bg-primary-500/30 selection:text-primary-200;
+  @apply selection:bg-primary-200 selection:text-primary-900;
 }
 
 /* Custom Scrollbar */
@@ -95,5 +95,5 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-surface-700/50 rounded-full hover:bg-surface-600/80 transition-colors;
+  @apply bg-primary-300/50 rounded-full hover:bg-primary-400/70 transition-colors;
 }
