@@ -1,0 +1,10 @@
+{
+  "name": "resonance-demo",
+  "scripts": {
+    "demo": "vite --open --mode demo",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  }
+}
