@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
+import { Sparkles, X } from 'lucide-react';
 
 import { auth } from '../config/firebase';
 import { createOrUpdateUser, getUser, saveEntry, getUserEntries, getRecentEntries } from '../services/database';
 import { judgeEntry, synthesizeMemories } from '../services/ai';
-import { format } from 'date-fns';
 import ValueSelector from '../components/ValueSelector';
 import JournalInput from '../components/JournalInput';
 import Timeline from '../components/Timeline';
 import ActiveMemory from '../components/ActiveMemory';
+import Layout from '../components/Layout';
 
 import type { User, JournalEntry } from '../types';
 
@@ -27,7 +29,6 @@ export default function Home() {
     const unsubscribe = auth.onAuthStateChanged(async (currentUser) => {
       try {
         if (currentUser) {
-          // User is signed in
           const existingUser = await getUser(currentUser.uid);
           if (existingUser && existingUser.core_values.length === 3) {
             setUser(existingUser);
@@ -37,15 +38,12 @@ export default function Home() {
               setView(userEntries.length > 0 ? 'timeline' : 'journal');
             } catch (error) {
               console.error('Error fetching entries:', error);
-              // Fallback if index is missing or other error: just show journal
               setView('journal');
             }
           } else {
-            // User signed in but profile not complete (onboarding)
             setView('onboarding');
           }
         } else {
-          // User not signed in -> Redirect to login
           navigate('/login');
         }
       } catch (error) {
@@ -57,7 +55,7 @@ export default function Home() {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [navigate]); // Added navigate dependency
 
   const handleValuesSelected = async (values: string[]) => {
     const currentUid = auth.currentUser?.uid;
@@ -85,17 +83,14 @@ export default function Home() {
 
     setIsSaving(true);
     try {
-      // Get recent entries for context
       const recentEntries = await getRecentEntries(user.uid, 3);
       const recentContext = recentEntries.map(e => ({
         content: e.content_text,
         date: format(e.timestamp, 'MMM d, yyyy')
       }));
 
-      // Get AI judgment
       const aiResponse = await judgeEntry(content, user.core_values, recentContext);
 
-      // Save to database
       const entry: Omit<JournalEntry, 'id'> = {
         uid: user.uid,
         timestamp: new Date(),
@@ -107,18 +102,15 @@ export default function Home() {
 
       const entryId = await saveEntry(entry);
 
-      // Update local state
       const newEntry: JournalEntry = { ...entry, id: entryId };
       setEntries([newEntry, ...entries]);
 
-      // Update user tags if needed
       if (aiResponse.new_tags.length > 0) {
         const updatedTags = [...new Set([...user.emergent_tags, ...aiResponse.new_tags])];
         await createOrUpdateUser(user.uid, { emergent_tags: updatedTags });
         setUser({ ...user, emergent_tags: updatedTags });
       }
 
-      // Show success and navigate to timeline
       setTimeout(() => {
         setView('timeline');
       }, 1000);
@@ -133,131 +125,103 @@ export default function Home() {
 
   const handleQuery = async (query: string): Promise<string> => {
     if (!user) return 'Please log in first.';
-
-    // Get last 10 entries for context
     const relevantEntries = entries.slice(0, 10).map(e => ({
       content: e.content_text,
       date: format(e.timestamp, 'MMM d, yyyy')
     }));
-
     return await synthesizeMemories(query, relevantEntries);
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-teal-950 to-black flex items-center justify-center">
-        <div className="space-y-4 text-center">
-          <div className="text-white text-2xl animate-pulse">Loading your galaxy...</div>
-          <div className="flex justify-center gap-2">
-            <div className="w-3 h-3 bg-teal-500 rounded-full animate-bounce"></div>
-            <div className="w-3 h-3 bg-cyan-500 rounded-full animate-bounce delay-100"></div>
-            <div className="w-3 h-3 bg-teal-500 rounded-full animate-bounce delay-200"></div>
+      <div className="min-h-screen bg-surface-950 flex items-center justify-center">
+        <div className="space-y-6 text-center">
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary-500/20 blur-xl rounded-full animate-pulse" />
+            <Sparkles className="w-12 h-12 text-primary-400 relative z-10 animate-bounce mx-auto" />
           </div>
+          <div className="text-surface-200 text-xl font-medium animate-pulse">Initializing Resonance...</div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="relative">
-      {/* Navigation */}
-      {user && view !== 'onboarding' && (
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-black/20 backdrop-blur-md border-b border-white/10">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-white">Resonance</h1>
-            <div className="flex gap-2">
+  // Pass Auth User info to Layout for display if available
+  const displayUser = user ? {
+    ...user,
+    photoURL: auth.currentUser?.photoURL,
+    displayName: auth.currentUser?.displayName
+  } : user;
 
-              <button
-                onClick={() => setView('journal')}
-                className={`px-4 py-2 rounded-lg transition-all ${view === 'journal'
-                  ? 'bg-white text-teal-900'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-                  }`}
-              >
-                Write
-              </button>
-              <button
-                onClick={() => setView('timeline')}
-                className={`px-4 py-2 rounded-lg transition-all ${view === 'timeline'
-                  ? 'bg-white text-teal-900'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-                  }`}
-              >
-                Galaxy
-              </button>
-              <button
-                onClick={() => setView('memory')}
-                className={`px-4 py-2 rounded-lg transition-all ${view === 'memory'
-                  ? 'bg-white text-teal-900'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-                  }`}
-              >
-                Memory
-              </button>
-            </div>
+  return (
+    <>
+      {displayUser && view !== 'onboarding' ? (
+        <Layout user={displayUser} currentView={view as 'journal' | 'timeline' | 'memory'} onViewChange={(v) => setView(v)}>
+          {view === 'journal' && <JournalInput onSave={handleSaveEntry} isSaving={isSaving} />}
+          {view === 'timeline' && <Timeline entries={entries} onEntryClick={setSelectedEntry} />}
+          {view === 'memory' && <ActiveMemory entries={entries} onQuery={handleQuery} />}
+        </Layout>
+      ) : (
+        <main className="min-h-screen bg-surface-950 flex flex-col justify-center items-center p-4">
+          {/* Simple Header for Onboarding */}
+          <header className="fixed top-0 left-0 right-0 p-6 flex justify-between items-center pointer-events-none z-10">
+            <h1 className="text-xl font-bold tracking-tight text-surface-100 pointer-events-auto">Resonance</h1>
+          </header>
+          <div className="max-w-md w-full">
+            {view === 'onboarding' && <ValueSelector onComplete={handleValuesSelected} />}
           </div>
-        </nav>
+        </main>
       )}
 
-      {/* Content */}
-      <div className={user && view !== 'onboarding' ? 'pt-20' : ''}>
-        {view === 'onboarding' && (
-          <ValueSelector onComplete={handleValuesSelected} />
-        )}
-        {view === 'journal' && (
-          <JournalInput onSave={handleSaveEntry} isSaving={isSaving} />
-        )}
-        {view === 'timeline' && (
-          <Timeline entries={entries} onEntryClick={setSelectedEntry} />
-        )}
-        {view === 'memory' && (
-          <ActiveMemory entries={entries} onQuery={handleQuery} />
-        )}
-      </div>
-
-      {/* Entry Detail Modal */}
+      {/* Entry Detail Modal - Global Overlay */}
       {selectedEntry && (
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-6"
+          className="fixed inset-0 bg-surface-950/80 backdrop-blur-sm flex items-center justify-center z-[60] p-4 sm:p-6"
           onClick={() => setSelectedEntry(null)}
         >
           <div
-            className="bg-white rounded-2xl max-w-2xl w-full p-8 max-h-[80vh] overflow-y-auto"
+            className="bg-surface-900 border border-white/10 rounded-2xl max-w-2xl w-full p-8 max-h-[85vh] overflow-y-auto shadow-2xl relative animate-slideUp"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-start mb-4">
+            <button
+              onClick={() => setSelectedEntry(null)}
+              className="absolute top-4 right-4 text-surface-400 hover:text-surface-100 transition-colors"
+            >
+              <X size={24} />
+            </button>
+
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-6 gap-4">
               <div>
-                <div className="text-sm text-gray-500 mb-2">
+                <div className="text-sm text-surface-400 mb-1">
                   {format(selectedEntry.timestamp, 'EEEE, MMMM d, yyyy • h:mm a')}
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-600">Resonance:</span>
-                  <span className="text-2xl font-bold text-teal-600">{selectedEntry.resonance_score}%</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-medium text-surface-300">Resonance Score</span>
+                  <div className="px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 font-bold text-lg">
+                    {selectedEntry.resonance_score}%
+                  </div>
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedEntry(null)}
-                className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
-              >
-                ×
-              </button>
             </div>
 
-            <div className="prose max-w-none mb-6">
-              <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">
+            <div className="prose prose-invert max-w-none mb-8">
+              <p className="text-surface-100 whitespace-pre-wrap leading-relaxed text-lg font-light">
                 {selectedEntry.content_text}
               </p>
             </div>
 
-            <div className="bg-teal-50 rounded-xl p-4">
-              <div className="text-sm font-medium text-teal-900 mb-2">AI Insight</div>
-              <p className="text-sm text-teal-800">
-                {selectedEntry.resonance_reasoning}
+            <div className="bg-surface-800/50 border border-primary-500/10 rounded-xl p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Sparkles className="w-5 h-5 text-primary-400" />
+                <h3 className="text-base font-medium text-primary-200">AI Insight</h3>
+              </div>
+              <p className="text-surface-300 italic leading-relaxed">
+                "{selectedEntry.resonance_reasoning}"
               </p>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

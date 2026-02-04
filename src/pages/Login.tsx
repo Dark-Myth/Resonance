@@ -15,17 +15,17 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-[#0A111A] text-white flex items-center justify-center overflow-hidden relative">
+        <div className="min-h-screen bg-[#06080F] text-slate-50 flex items-center justify-center overflow-hidden relative">
             {/* Background Ambience */}
-            <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-teal-900/30 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-cyan-900/20 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-amber-900/35 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-orange-900/25 rounded-full blur-[120px] pointer-events-none" />
 
             <div className="relative z-10 max-w-md w-full p-8 text-center space-y-8">
                 <div className="space-y-4">
-                    <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-teal-200 to-white/70 bg-clip-text text-transparent animate-fadeIn">
+                    <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-amber-200 to-white/70 bg-clip-text text-transparent animate-fadeIn">
                         Resonance
                     </h1>
-                    <p className="text-lg text-white/60 font-light tracking-wide animate-fadeIn delay-100">
+                    <p className="text-lg text-slate-200 font-light tracking-wide animate-fadeIn delay-100">
                         A sanctuary for your thoughts.
                     </p>
                 </div>
@@ -33,9 +33,9 @@ export default function Login() {
                 <div className="animate-fadeIn delay-200">
                     <button
                         onClick={handleGoogleLogin}
-                        className="group relative px-8 py-4 bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-2xl transition-all duration-300 w-full flex items-center justify-center gap-3 overflow-hidden"
+                        className="group relative px-8 py-4 bg-white/8 hover:bg-white/12 backdrop-blur-md border border-white/15 rounded-2xl transition-all duration-300 w-full flex items-center justify-center gap-3 overflow-hidden"
                     >
-                        <div className="absolute inset-0 bg-gradient-to-r from-teal-500/0 via-teal-500/10 to-teal-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-amber-400/0 via-amber-400/20 to-amber-400/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
 
                         <svg className="w-6 h-6" viewBox="0 0 24 24">
                             <path

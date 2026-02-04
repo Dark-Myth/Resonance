@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { Check, Sparkles } from 'lucide-react';
 
-const PRESET_VALUES = [
-  'Creativity', 'Health', 'Kindness', 'Courage', 'Wisdom',
-  'Authenticity', 'Growth', 'Connection', 'Adventure', 'Peace',
-  'Discipline', 'Joy', 'Impact', 'Freedom', 'Gratitude'
+const VALUES_LIST = [
+  'Creativity', 'Logic', 'Empathy', 'Ambition',
+  'Curiosity', 'Discipline', 'Freedom', 'Community',
+  'Health', 'Peace', 'Adventure', 'Honesty'
 ];
 
 interface ValueSelectorProps {
@@ -11,97 +12,96 @@ interface ValueSelectorProps {
 }
 
 export default function ValueSelector({ onComplete }: ValueSelectorProps) {
-  const [selectedValues, setSelectedValues] = useState<string[]>([]);
-  const [customValue, setCustomValue] = useState('');
+  const [selected, setSelected] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toggleValue = (value: string) => {
-    if (selectedValues.includes(value)) {
-      setSelectedValues(selectedValues.filter(v => v !== value));
-    } else if (selectedValues.length < 3) {
-      setSelectedValues([...selectedValues, value]);
+    if (selected.includes(value)) {
+      setSelected(selected.filter(v => v !== value));
+    } else {
+      if (selected.length < 3) {
+        setSelected([...selected, value]);
+      }
     }
   };
 
-  const addCustomValue = () => {
-    if (customValue.trim() && selectedValues.length < 3 && !selectedValues.includes(customValue.trim())) {
-      setSelectedValues([...selectedValues, customValue.trim()]);
-      setCustomValue('');
-    }
-  };
-
-  const handleSubmit = () => {
-    if (selectedValues.length === 3) {
-      onComplete(selectedValues);
-    }
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    // Simulate a small delay for effect
+    await new Promise(resolve => setTimeout(resolve, 800));
+    onComplete(selected);
   };
 
   return (
-    <div className="min-h-screen bg-[#0A111A] flex items-center justify-center p-6 text-white">
-      <div className="max-w-3xl w-full">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold tracking-tight mb-4 bg-gradient-to-r from-white via-teal-200 to-white/70 bg-clip-text text-transparent">
-            Welcome to Resonance
-          </h1>
-          <p className="text-xl text-white/60 font-light">Choose 3 core values that matter most to you</p>
-          <div className="mt-4 inline-block px-4 py-1 rounded-full bg-white/5 border border-white/10 text-sm">
-            <span className="text-teal-400 font-bold">{selectedValues.length}</span>/3 selected
+    <div className="w-full max-w-2xl mx-auto animate-fadeIn">
+      <div className="glass-panel p-8 md:p-12 rounded-3xl shadow-2xl relative overflow-hidden">
+        {/* Decorative background glow */}
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/10 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none" />
+
+        <div className="relative z-10">
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary-500/10 mb-6 ring-1 ring-primary-500/20">
+              <Sparkles className="w-6 h-6 text-primary-400" />
+            </div>
+            <h2 className="text-3xl font-bold text-surface-50 mb-3 tracking-tight">Core Resonance</h2>
+            <p className="text-surface-400 max-w-md mx-auto leading-relaxed">
+              Select <span className="text-primary-400 font-medium">3 values</span> that define your journey right now.
+              These will guide the AI's analysis of your entries.
+            </p>
           </div>
-        </div>
 
-        <div className="grid grid-cols-3 gap-4 mb-10">
-          {PRESET_VALUES.map(value => {
-            const isSelected = selectedValues.includes(value);
-            const isDisabled = !isSelected && selectedValues.length >= 3;
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-10">
+            {VALUES_LIST.map(value => {
+              const isSelected = selected.includes(value);
+              const isDisabled = !isSelected && selected.length >= 3;
 
-            return (
-              <button
-                key={value}
-                onClick={() => toggleValue(value)}
-                disabled={isDisabled}
-                className={`
-                  relative px-4 py-4 rounded-2xl font-medium transition-all duration-300 transform border
-                  ${isSelected
-                    ? 'bg-teal-500/20 border-teal-500/50 text-white scale-105 shadow-[0_0_20px_rgba(20,184,166,0.3)]'
-                    : isDisabled
-                      ? 'bg-white/5 border-white/5 text-white/20 cursor-not-allowed'
-                      : 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:border-white/20 hover:scale-105 hover:text-white'
-                  }
-                `}
-              >
-                {value}
-              </button>
-            );
-          })}
-        </div>
+              return (
+                <button
+                  key={value}
+                  onClick={() => toggleValue(value)}
+                  disabled={isDisabled}
+                  className={`
+                    relative group p-4 rounded-xl text-sm font-medium transition-all duration-300 border
+                    ${isSelected
+                      ? 'bg-primary-500/20 border-primary-500/50 text-white shadow-[0_0_15px_rgba(245,158,11,0.2)]'
+                      : 'bg-surface-800/40 border-white/5 text-surface-400 hover:border-white/10 hover:bg-surface-800/60'
+                    }
+                    ${isDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer hover:scale-[1.02]'}
+                  `}
+                >
+                  <span className="flex items-center justify-between">
+                    {value}
+                    {isSelected && (
+                      <Check className="w-4 h-4 text-primary-400 animate-fadeIn" />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        <div className="mb-10">
-          <div className="flex gap-3">
-            <input
-              type="text"
-              value={customValue}
-              onChange={(e) => setCustomValue(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && addCustomValue()}
-              placeholder="Or add your own value..."
-              disabled={selectedValues.length >= 3}
-              className="flex-1 px-6 py-4 rounded-2xl bg-white/5 text-white placeholder-white/30 border border-white/10 focus:border-teal-500/50 focus:bg-white/10 focus:outline-none transition-all disabled:opacity-50"
-            />
+          <div className="flex justify-center">
             <button
-              onClick={addCustomValue}
-              disabled={!customValue.trim() || selectedValues.length >= 3}
-              className="px-8 py-4 rounded-2xl bg-white/10 text-white border border-white/10 hover:bg-white/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-medium"
+              onClick={handleSubmit}
+              disabled={selected.length !== 3 || isSubmitting}
+              className={`
+                px-8 py-4 rounded-full font-semibold text-sm tracking-wide transition-all duration-300
+                ${selected.length === 3
+                  ? 'bg-primary-600 hover:bg-primary-500 text-white shadow-lg shadow-primary-600/25 hover:shadow-primary-500/40 scale-100'
+                  : 'bg-surface-800 text-surface-500 cursor-not-allowed'
+                }
+              `}
             >
-              Add
+              {isSubmitting ? 'Calibrating...' : 'Begin Journey'}
             </button>
           </div>
-        </div>
 
-        <button
-          onClick={handleSubmit}
-          disabled={selectedValues.length !== 3}
-          className="w-full py-5 rounded-2xl bg-white text-teal-900 font-bold text-lg hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-teal-900/20"
-        >
-          Begin Your Journey
-        </button>
+          <div className="text-center mt-6">
+            <span className="text-xs text-surface-500 uppercase tracking-widest">
+              {selected.length} / 3 Selected
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );

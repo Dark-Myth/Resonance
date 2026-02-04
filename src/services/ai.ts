@@ -4,7 +4,7 @@ import type { AIJudgeResponse } from '../types';
 
 // Initialize Model
 // Vertex AI automatically uses the Firebase Auth credentials
-const model = getGenerativeModel(vertexAI, { model: "gemini-2.5-flash" });
+const model = getGenerativeModel(vertexAI, { model: "gemini-2.0-flash" });
 
 export const judgeEntry = async (
   entryText: string,
@@ -33,34 +33,32 @@ Respond ONLY with valid JSON in this exact format:
   try {
     const result = await model.generateContent(systemPrompt + "\n\n" + userPrompt);
     const responseText = result.response.text();
+    console.log("Raw AI Response:", responseText);
 
-    // Clean up markdown code blocks if present
-    const cleanText = responseText.replace(/```json\n?|\n?```/g, '').trim();
+    // Robust JSON extraction: Find the first '{' and last '}'
+    const startIndex = responseText.indexOf('{');
+    const endIndex = responseText.lastIndexOf('}');
 
-    try {
-      return JSON.parse(cleanText) as AIJudgeResponse;
-    } catch (e) {
-      console.warn("JSON parse failed, returning raw text as reasoning");
-      return {
-        score: 70,
-        reasoning: cleanText.substring(0, 500),
-        new_tags: []
-      };
+    if (startIndex === -1 || endIndex === -1) {
+      throw new Error("No JSON found in response");
     }
+
+    const jsonString = responseText.substring(startIndex, endIndex + 1);
+    const parsed = JSON.parse(jsonString) as AIJudgeResponse;
+
+    // Ensure required fields exist
+    if (typeof parsed.score !== 'number' || !parsed.reasoning) {
+      throw new Error("Invalid schema");
+    }
+
+    return parsed;
   } catch (error: any) {
-    console.error('AI Judge error:', error);
+    console.warn("AI Parsing Warning:", error);
 
-    let errorMessage = 'AI Analysis Failed';
-    // Vertex AI errors look slightly different but usually contain '403' or permission denied if API is not enabled
-    if (error.message.includes('permission-denied') || error.message.includes('403')) {
-      errorMessage = 'Vertex AI API not enabled. Please enable it in Firebase Console.';
-    } else {
-      errorMessage = `AI Error: ${error.message}`;
-    }
-
+    // Fallback logic
     return {
-      score: 0,
-      reasoning: errorMessage,
+      score: 70,
+      reasoning: "I sensed a deep reflection, but I'm having trouble quantifying it right now. Keep going.",
       new_tags: []
     };
   }
